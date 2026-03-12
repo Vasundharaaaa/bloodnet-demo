@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BloodNet – Cross-Hospital Traceability</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E;
+    --red-light: #F5E6E9;
+    --red-mid: #E8354D;
+    --red-dark: #8B0A1E;
+    --green: #00A878;
+    --green-light: #E0F5EF;
+    --bg: #F7F8FA;
+    --white: #FFFFFF;
+    --text: #1A1D23;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-card: 0 2px 12px rgba(200,16,46,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(145deg, #8B0A1E 0%, #C8102E 60%, #E8354D 100%);
+    padding: 20px 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -30px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 22px; height: 22px; }
+
+  .header-title-group h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+  .header-title-group p {
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .unit-card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .unit-id-block {}
+  .unit-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .unit-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: #fff;
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+
+  .verified-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-ring {
+    width: 44px; height: 44px;
+    background: rgba(0,168,120,0.25);
+    border: 2px solid rgba(0,168,120,0.6);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: pulse-ring 2.5s ease-in-out infinite;
+  }
+  .badge-ring svg { width: 20px; height: 20px; }
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,168,120,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(0,168,120,0); }
+  }
+  .badge-text {
+    font-size: 9px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-container {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 12px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-container::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 12px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    transition: color 0.2s;
+    min-width: 68px;
+  }
+  .nav-btn .nav-icon {
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn .nav-icon svg { width: 18px; height: 18px; transition: all 0.2s; }
+  .nav-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 32px; height: 2.5px;
+    background: var(--red);
+    border-radius: 2px 2px 0 0;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .nav-btn.active { color: var(--red); }
+  .nav-btn.active::after { transform: translateX(-50%) scaleX(1); }
+  .nav-btn.active .nav-icon svg { filter: drop-shadow(0 2px 4px rgba(200,16,46,0.3)); }
+
+  /* ── CONTENT AREA ── */
+  .content-area {
+    padding: 16px;
+    min-height: calc(100vh - 180px);
+  }
+
+  .section {
+    display: none;
+    animation: fadeSlideIn 0.3s ease;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(200,16,46,0.06);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-icon {
+    width: 38px; height: 38px;
+    background: var(--red-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-icon svg { width: 20px; height: 20px; }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── DATA ROWS ── */
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .data-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .data-row:first-child { padding-top: 0; }
+  .data-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    flex: 1;
+  }
+  .data-value {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 600;
+    text-align: right;
+    flex: 1.2;
+  }
+
+  /* ── STATUS BADGES ── */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status-safe {
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── BIG STATUS CARD ── */
+  .status-hero {
+    background: linear-gradient(135deg, #E0F5EF 0%, #F0FBF7 100%);
+    border: 1.5px solid rgba(0,168,120,0.25);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .status-hero-icon {
+    width: 48px; height: 48px;
+    background: var(--green);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .status-hero-icon svg { width: 26px; height: 26px; }
+  .status-hero-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #00A878;
+  }
+  .status-hero-sub {
+    font-size: 11px;
+    color: #3D9A7A;
+    margin-top: 3px;
+  }
+
+  /* ── BLOOD TYPE CHIP ── */
+  .blood-type-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px; height: 52px;
+    background: var(--red);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(200,16,46,0.35);
+    flex-shrink: 0;
+  }
+
+  /* ── OVERVIEW HERO ── */
+  .overview-hero {
+    background: linear-gradient(135deg, #fff 0%, #FFF5F7 100%);
+    border: 1.5px solid rgba(200,16,46,0.12);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .overview-info { flex: 1; }
+  .overview-uid {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .overview-type {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--red);
+    line-height: 1;
+    margin: 2px 0 6px;
+  }
+
+  /* ── CHECKLIST ── */
+  .check-list { list-style: none; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-circle {
+    width: 22px; height: 22px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .check-circle svg { width: 12px; height: 12px; }
+
+  /* ── TEMPERATURE GAUGE ── */
+  .temp-bar-wrap {
+    margin-top: 8px;
+  }
+  .temp-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .temp-bar {
+    height: 8px;
+    background: #EEF0F3;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .temp-fill {
+    height: 100%;
+    width: 30%;
+    background: linear-gradient(90deg, #00C4A1, #00A878);
+    border-radius: 8px;
+    position: relative;
+  }
+  .temp-indicator {
+    position: absolute;
+    right: -1px; top: -3px;
+    width: 14px; height: 14px;
+    background: var(--green);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,168,120,0.4);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 18px; bottom: 18px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--red) 0%, #E5E7EB 100%);
+    border-radius: 2px;
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 22px;
+    animation: fadeSlideIn 0.4s ease both;
+  }
+  .tl-item:nth-child(1) { animation-delay: 0.05s; }
+  .tl-item:nth-child(2) { animation-delay: 0.1s; }
+  .tl-item:nth-child(3) { animation-delay: 0.15s; }
+  .tl-item:nth-child(4) { animation-delay: 0.2s; }
+  .tl-item:nth-child(5) { animation-delay: 0.25s; }
+
+  .tl-dot {
+    position: absolute;
+    left: -24px; top: 12px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 2px var(--red);
+    background: var(--red);
+    z-index: 2;
+  }
+  .tl-dot.done { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .tl-dot svg { width: 9px; height: 9px; }
+
+  .tl-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow-sm);
+  }
+  .tl-date {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tl-event {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tl-place {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+  .tl-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 8px;
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tl-badge.red { background: var(--red-light); color: var(--red); }
+
+  /* ── NETWORK PILL ── */
+  .network-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #FFF5F7, #FFE8EC);
+    border: 1px solid rgba(200,16,46,0.15);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-top: 4px;
+  }
+  .network-pill-icon {
+    width: 28px; height: 28px;
+    background: var(--red-light);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .network-pill-icon svg { width: 15px; height: 15px; }
+  .network-pill-text {
+    font-size: 11px;
+    color: var(--red-dark);
+    font-weight: 600;
+  }
+  .network-pill-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  /* ── TRANSPORT STATS ROW ── */
+  .transport-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-box-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .stat-box-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .stat-box-unit {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.5C12 2.5 5.5 8.5 5.5 13.5C5.5 17.09 8.41 20 12 20C15.59 20 18.5 17.09 18.5 13.5C18.5 8.5 12 2.5 12 2.5Z" fill="white" opacity="0.9"/>
+        <path d="M9 13.5H15M12 10.5V16.5" stroke="#C8102E" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="header-title-group">
+      <h1>BloodNet Traceability</h1>
+      <p>Cross-Hospital Blood Tracking Network</p>
+    </div>
+  </div>
+
+  <div class="unit-card">
+    <div class="unit-id-block">
+      <div class="unit-label">Blood Unit ID</div>
+      <div class="unit-id">BLD-45873</div>
+      <div style="margin-top:6px;">
+        <span style="font-size:10px; color:rgba(255,255,255,0.65);">Scanned at</span>
+        <span style="font-size:10px; color:rgba(255,255,255,0.9); font-weight:600;"> 14:32 · 16 Jul 2026</span>
+      </div>
+    </div>
+    <div class="verified-badge">
+      <div class="badge-ring">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.5 9H22L16 13.5L18.5 21L12 16.5L5.5 21L8 13.5L2 9H9.5L12 2Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="badge-text">Verified</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── NAVIGATION ── -->
+<div class="nav-container" id="nav">
+  <button class="nav-btn active" onclick="showSection('overview', this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2.5C12 2.5 5.5 8.5 5.5 13.5C5.5 17.09 8.41 20 12 20C15.59 20 18.5 17.09 18.5 13.5C18.5 8.5 12 2.5 12 2.5Z"/>
+      </svg>
+    </div>
+    Overview
+  </button>
+  <button class="nav-btn" onclick="showSection('donor', this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    Donor
+  </button>
+  <button class="nav-btn" onclick="showSection('processing', this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>
+      </svg>
+    </div>
+    Blood Bank
+  </button>
+  <button class="nav-btn" onclick="showSection('transport', this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
+      </svg>
+    </div>
+    Transport
+  </button>
+  <button class="nav-btn" onclick="showSection('timeline', this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+    </div>
+    Timeline
+  </button>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content-area">
+
+  <!-- SECTION 1: OVERVIEW -->
+  <div class="section active" id="sec-overview">
+    <div class="overview-hero">
+      <div class="blood-type-display">A+</div>
+      <div class="overview-info">
+        <div class="overview-uid">BLD-45873</div>
+        <div class="overview-type">Blood Type A+</div>
+        <div class="status-badge status-safe">
+          <div class="status-dot"></div>
+          Safe for Transfusion
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M12 2.5C12 2.5 5.5 8.5 5.5 13.5C5.5 17.09 8.41 20 12 20C15.59 20 18.5 17.09 18.5 13.5C18.5 8.5 12 2.5 12 2.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Unit Details</div>
+          <div class="card-sub">Core blood unit information</div>
+        </div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Blood Unit ID</div>
+        <div class="data-value" style="font-family:'DM Mono',monospace; color:var(--red)">BLD-45873</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Blood Type</div>
+        <div class="data-value">A Positive (A+)</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Expiry Date</div>
+        <div class="data-value">18 July 2026</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Current Location</div>
+        <div class="data-value">Coimbatore Medical Center</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">BloodNet Verification</div>
+          <div class="card-sub">Network authentication status</div>
+        </div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Network Status</div>
+        <div class="data-value" style="color:var(--green)">✔ Verified</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Last System Sync</div>
+        <div class="data-value">16 July 2026, 14:32</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Network Nodes</div>
+        <div class="data-value">3 hospitals synced</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Integrity Hash</div>
+        <div class="data-value" style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted)">a3f9c…12e7</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: DONOR -->
+  <div class="section" id="sec-donor">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Donor Profile</div>
+          <div class="card-sub">Verified donor information</div>
+        </div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Donor ID</div>
+        <div class="data-value" style="font-family:'DM Mono',monospace; color:var(--red)">DNR-1023</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Blood Type</div>
+        <div class="data-value">A Positive (A+)</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Donation Date</div>
+        <div class="data-value">12 July 2026</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Donation Center</div>
+        <div class="data-value">SKCT Blood Donation Camp</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Health Screening</div>
+          <div class="card-sub">Pre-donation clearance</div>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Infectious disease screening passed
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Donor health questionnaire complete
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Hemoglobin level within safe range
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Blood pressure & pulse normal
+        </li>
+      </ul>
+    </div>
+
+    <div class="network-pill">
+      <div class="network-pill-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/>
+        </svg>
+      </div>
+      <div>
+        <div class="network-pill-text">BloodNet Donor Registry</div>
+        <div class="network-pill-sub">Identity & eligibility verified by network</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: BLOOD BANK -->
+  <div class="section" id="sec-processing">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Blood Bank Processing</div>
+          <div class="card-sub">City Blood Bank · 13 July 2026</div>
+        </div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Collection Center</div>
+        <div class="data-value">City Blood Bank</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Component Type</div>
+        <div class="data-value">Packed Red Blood Cells</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Processing Date</div>
+        <div class="data-value">13 July 2026</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Storage Temperature</div>
+        <div class="data-value" style="color:var(--green)">2 – 6°C</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Pathogen Testing</div>
+          <div class="card-sub">Mandatory infectious disease panel</div>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          HIV (Human Immunodeficiency Virus)
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Hepatitis B Surface Antigen
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Hepatitis C Antibody
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Malaria Antigen Screening
+        </li>
+        <li class="check-item">
+          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          Syphilis (VDRL/TPHA)
+        </li>
+      </ul>
+    </div>
+
+    <div class="status-hero">
+      <div class="status-hero-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="status-hero-title">All Tests Cleared</div>
+        <div class="status-hero-sub">No pathogens detected · Safe for use</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: TRANSPORT -->
+  <div class="section" id="sec-transport">
+    <div class="status-hero">
+      <div class="status-hero-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="status-hero-title">Safe Transport Verified</div>
+        <div class="status-hero-sub">Cold chain maintained throughout delivery</div>
+      </div>
+    </div>
+
+    <div class="transport-stats">
+      <div class="stat-box">
+        <div class="stat-box-label">Duration</div>
+        <div class="stat-box-value">45 <span class="stat-box-unit">min</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Temp Range</div>
+        <div class="stat-box-value" style="color:var(--green); font-size:14px">2–6°C</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Transport</div>
+        <div class="stat-box-value" style="font-size:13px">Courier</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Breaks</div>
+        <div class="stat-box-value" style="color:var(--green)">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Logistics Details</div>
+          <div class="card-sub">Verified transport record</div>
+        </div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Transport Mode</div>
+        <div class="data-value">Medical Courier Vehicle</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Dispatch</div>
+        <div class="data-value">City Blood Bank</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Destination</div>
+        <div class="data-value">Coimbatore Medical Center</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Dispatch Time</div>
+        <div class="data-value">15 July · 09:15</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Arrival Time</div>
+        <div class="data-value">15 July · 10:00</div>
+      </div>
+      <div class="data-row">
+        <div class="data-label">Cold Chain Maintained</div>
+        <div class="data-value" style="color:var(--green)">✔ Verified</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom:12px; padding-bottom:12px;">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+            <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Temperature Log</div>
+          <div class="card-sub">In-transit cold chain monitoring</div>
+        </div>
+      </div>
+      <div class="temp-bar-wrap">
+        <div class="temp-bar-label">
+          <span>0°C</span><span>Safe zone: 2–6°C</span><span>10°C</span>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-fill">
+            <div class="temp-indicator"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:var(--green); font-weight:600; text-align:center;">
+          Avg. 4°C · Within safe range throughout
+        </div>
+      </div>
+    </div>
+
+    <div class="network-pill">
+      <div class="network-pill-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+          <path d="M1 6s3-3 7-3 7 3 7 3-3 3-7 3-7-3-7-3z"/><path d="M1 12s3-3 7-3 7 3 7 3-3 3-7 3-7-3-7-3z"/><path d="M1 18s3-3 7-3 7 3 7 3-3 3-7 3-7-3-7-3z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="network-pill-text">BloodNet Cold Chain Monitoring System</div>
+        <div class="network-pill-sub">IoT sensor data validated by network</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: TIMELINE -->
+  <div class="section" id="sec-timeline">
+    <p class="section-title">Vein-to-Vein Traceability</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="tl-card">
+          <div class="tl-date">12 July 2026</div>
+          <div class="tl-event">Blood Donation Collected</div>
+          <div class="tl-place">SKCT Blood Donation Camp, Coimbatore</div>
+          <span class="tl-badge red">Donor: DNR-1023</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="tl-card">
+          <div class="tl-date">13 July 2026</div>
+          <div class="tl-event">Processed at Blood Bank</div>
+          <div class="tl-place">City Blood Bank · Component extraction & pathogen testing</div>
+          <span class="tl-badge">All Tests Cleared</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="tl-card">
+          <div class="tl-date">15 July 2026 · 08:45</div>
+          <div class="tl-event">Requested by Hospital</div>
+          <div class="tl-place">Coimbatore Medical Center · Emergency requisition</div>
+          <span class="tl-badge red">Cross-Hospital Request</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="tl-card">
+          <div class="tl-date">15 July 2026 · 09:15</div>
+          <div class="tl-event">Dispatched via Medical Courier</div>
+          <div class="tl-place">Cold-chain verified · Duration: 45 min</div>
+          <span class="tl-badge">Cold Chain ✔</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="tl-card">
+          <div class="tl-date">16 July 2026 · 10:22</div>
+          <div class="tl-event">Transfusion Completed</div>
+          <div class="tl-place">Coimbatore Medical Center · Ward 4, Bed 12</div>
+          <span class="tl-badge">Vein-to-Vein ✔</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="network-pill" style="margin-top:4px; margin-bottom:20px;">
+      <div class="network-pill-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="network-pill-text">Full lifecycle recorded on BloodNet</div>
+        <div class="network-pill-sub">Immutable cross-hospital audit trail</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showSection(id, btn) {
+    // hide all sections
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    // show target
+    document.getElementById('sec-' + id).classList.add('active');
+    // update nav
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // scroll nav btn into view
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+</script>
+
+</body>
+</html>
